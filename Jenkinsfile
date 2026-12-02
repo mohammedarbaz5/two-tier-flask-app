@@ -42,4 +42,11 @@ pipeline{
             }
         }
     }
+post{
+     success{
+         email_send_success("160923737011@lords.ac.in","160923737011@lords.ac.in")
+     }
+    failure{
+         email_send_failure("160923737011@lords.ac.in","160923737011@lords.ac.in")
+     }
 }   
