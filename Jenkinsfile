@@ -34,7 +34,6 @@ pipeline{
                 }
             }
             }
-        }
         stage("Deploy"){
             steps{
                 echo "Docker compose se deploy hogya"
