@@ -1,4 +1,4 @@
-@Library('jenkins-my-shared-libraries') _
+@Library('Shared') _
 pipeline{
     agent { label "dev" }
     stages{
