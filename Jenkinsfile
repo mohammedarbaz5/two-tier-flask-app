@@ -1,9 +1,19 @@
+@Library('jenkins-my-shared-libraries') _
 pipeline{
-    agent { label "dev" };
+    agent { label "dev" }
     stages{
         stage("Code Clone"){
             steps{
-                git url: "https://github.com/mohammedarbaz5/two-tier-flask-app.git", branch: "master"
+                script{
+                clone("https://github.com/mohammedarbaz5/two-tier-flask-app.git","master")
+            }
+            }
+        }
+        stage("Trivy File System Scan"){
+            steps{
+                script{
+                trivy()
+                }
             }
         }
         stage("Build"){
@@ -19,15 +29,10 @@ pipeline{
         }
         stage("Push to Docker Hub"){
             steps{
-                withCredentials([usernamePassword(
-                    credentialsId:"dockerHubCredentials",
-                    passwordVariable: "dockerHubPass",
-                    usernameVariable: "dockerHubUser"
-                    )]){
-                    sh "docker login -u ${env.dockerHubUser} -p ${env.dockerHubPass}"
-                    sh "docker image tag two-tier-flask-app ${env.dockerHubUser}/two-tier-flask-app"
-                    sh "docker push ${env.dockerHubUser}/two-tier-flask-app:latest"
+                script{
+                docker_push("dockerHubCredentials","two-tier-flask-app")
                 }
+            }
             }
         }
         stage("Deploy"){
@@ -44,9 +49,13 @@ pipeline{
     }
 post{
      success{
+         script{
          email_send_success("160923737011@lords.ac.in","160923737011@lords.ac.in")
      }
+     }
     failure{
+        script{
          email_send_failure("160923737011@lords.ac.in","160923737011@lords.ac.in")
      }
-}   
+    }
+}
